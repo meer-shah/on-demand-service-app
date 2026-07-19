@@ -14,8 +14,10 @@ export default function ProfileScreen() {
 
   async function save() {
     setMsg('');
+    if (!name.trim()) return setMsg('Name is required.');
+    if (phone.trim().length < 5) return setMsg('Phone must be at least 5 characters.');
     try {
-      const { user: u } = await update.mutateAsync({ name, phone });
+      const { user: u } = await update.mutateAsync({ name: name.trim(), phone: phone.trim() });
       setUser(u);
       setMsg('Profile saved');
     } catch (e) {

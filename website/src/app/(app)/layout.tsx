@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { clearAuth, getUser } from '@/lib/auth';
 
 const nav = [
@@ -14,6 +15,7 @@ const nav = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -46,6 +48,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             onClick={() => {
               clearAuth();
+              queryClient.clear();
               router.replace('/login');
             }}
             className="text-sm text-gray-600 hover:underline"

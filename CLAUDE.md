@@ -36,7 +36,7 @@ All frontends use **React Query** for server state. Web apps (admin + website) s
 - **Cancellation:** a customer may cancel their own `PENDING`/`ACCEPTED` booking; admin may cancel any non-terminal booking.
 - **Auth:** single JWT (HS256, ~7-day expiry), bcrypt passwords, no refresh token. Bearer token stored in `localStorage` (admin) / AsyncStorage (mobile) — same shape on both. Every route requires a valid JWT except register/login.
 - **Push notification is mocked** as a *local* on-device notification (`expo-notifications`) triggered by a client-side diff when React Query refetches bookings — no FCM/APNs, no backend push. Only fires while the app is open/recently active (documented limitation, not a bug).
-- **Providers/admins do NOT self-register** — public `POST /auth/register` always makes a `CUSTOMER`. Providers/admins are created by the seed script or the admin-only `POST /api/users` endpoint (surfaced on the admin Users page). All three log in.
+- **Self-registration**: public `POST /auth/register` may create a `CUSTOMER` or `PROVIDER` (role chosen at signup); **`ADMIN` is never self-registerable**. Admins/providers can also be created by the seed or admin `POST /api/users`. All three log in; admins are blocked from the mobile app and the customer website (they use the admin panel).
 - **Deactivated provider** is excluded from bookable lists AND rejected at `POST /bookings` (not only hidden in the UI). Existing bookings are admin-cancelled, not reassigned (no reassign endpoint).
 - **ORM is Prisma** (schema in `prisma/schema.prisma` once created; `docs/schema.sql` is the exported DDL deliverable).
 

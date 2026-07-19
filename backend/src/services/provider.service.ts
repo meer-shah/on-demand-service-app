@@ -45,10 +45,13 @@ export async function setAvailability(providerId: number, input: AvailabilityInp
   });
 }
 
+// Only active services — a service the admin later soft-deleted must not be
+// echoed back, otherwise re-saving the set would fail validation (it rejects
+// inactive serviceIds) and lock the provider out of editing their offerings.
 export function getOfferedServices(providerId: number) {
   return prisma.providerService.findMany({
-    where: { providerId },
-    include: { service: { select: { id: true, name: true, price: true, durationMinutes: true, isActive: true } } },
+    where: { providerId, service: { isActive: true } },
+    include: { service: { select: { id: true, name: true, price: true, durationMinutes: true } } },
   });
 }
 

@@ -33,9 +33,16 @@ export default function BookingsPage() {
   const [toDate, setToDate] = useState('');
   const [search, setSearch] = useState('');
 
+  // Local calendar day of the booking (matches the local date inputs — a UTC
+  // slice would be off by one near midnight).
+  const localDay = (iso: string) => {
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
   const items = (data?.items ?? []).filter((b) => {
     if (statusFilter && b.status !== statusFilter) return false;
-    const day = b.scheduledAt.slice(0, 10); // YYYY-MM-DD
+    const day = localDay(b.scheduledAt);
     if (fromDate && day < fromDate) return false;
     if (toDate && day > toDate) return false;
     if (search) {

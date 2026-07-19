@@ -69,7 +69,7 @@ graph LR
 
 > **Node IDs** use an `A` prefix (`A0…A15`) purely to avoid confusion with the `UC-1…UC-7` *use-case numbers* in REQUIREMENTS §6, which are a different numbering. The labels are what matter.
 >
-> **Auth asymmetry (deliberate):** only **Customers** self-**register**. **Providers** and **Admins** don't self-register — they're created via the seed script / by an existing admin — but all three **log in**. (See REQUIREMENTS §15 "Provider account creation" and UC-1 note.)
+> **Registration:** **Customers** and **Providers** can self-**register** (role chosen at signup). **Admins** cannot self-register — they're seeded or created by an existing admin — but all three **log in**. (See REQUIREMENTS §15 "Provider account creation".)
 
 ---
 

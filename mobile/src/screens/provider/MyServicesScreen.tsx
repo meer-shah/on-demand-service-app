@@ -36,6 +36,7 @@ export default function MyServicesScreen() {
 
   if (services.isLoading || offered.isLoading) return <Screen><Loading /></Screen>;
   if (services.error) return <Screen><ErrorView onRetry={services.refetch} /></Screen>;
+  if (offered.error) return <Screen><ErrorView onRetry={offered.refetch} /></Screen>;
 
   return (
     <Screen>

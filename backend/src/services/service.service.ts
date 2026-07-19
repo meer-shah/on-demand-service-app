@@ -2,9 +2,14 @@ import type { Service } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { buildMeta } from '../lib/pagination';
 import { NotFoundError } from '../errors';
-import { toPublicUser, type PublicUser } from '../domain/user';
 import type { PageParams } from '../types';
 import type { CreateServiceInput, UpdateServiceInput } from '../validators/service.schema';
+
+interface ProviderSummary {
+  id: number;
+  name: string;
+  phone: string;
+}
 
 // Active services only (REQUIREMENTS §11), optionally filtered by category.
 export async function listServices(page: PageParams, categoryId?: number) {
@@ -36,14 +41,16 @@ export function deactivateService(id: number): Promise<Service> {
 
 // Providers who offer a given service — excludes deactivated providers so a
 // customer can never book someone who can't log in to accept (REQUIREMENTS §11).
-export async function listProvidersForService(serviceId: number): Promise<PublicUser[]> {
+// Returns only id/name/phone (not email/timestamps) — the customer picking a
+// provider doesn't need their account metadata.
+export async function listProvidersForService(serviceId: number): Promise<ProviderSummary[]> {
   const service = await prisma.service.findUnique({ where: { id: serviceId } });
   if (!service || !service.isActive) throw new NotFoundError('Service not found');
 
   const links = await prisma.providerService.findMany({
     where: { serviceId, provider: { isActive: true } },
-    include: { provider: true },
+    select: { provider: { select: { id: true, name: true, phone: true } } },
     orderBy: { provider: { name: 'asc' } },
   });
-  return links.map((link) => toPublicUser(link.provider));
+  return links.map((link) => link.provider);
 }

@@ -31,7 +31,7 @@ function actionsFor(status: BookingStatus): Action[] {
 }
 
 export default function MyJobsScreen() {
-  const { data, isLoading, error, refetch } = useBookings();
+  const { data, isLoading, isFetching, error, refetch } = useBookings();
   const update = useUpdateBookingStatus();
   const [seg, setSeg] = useState<Segment>('PENDING');
 
@@ -55,7 +55,7 @@ export default function MyJobsScreen() {
         data={filtered}
         keyExtractor={(b) => String(b.id)}
         onRefresh={refetch}
-        refreshing={isLoading}
+        refreshing={isFetching}
         ListEmptyComponent={<EmptyState message="No jobs in this tab" />}
         renderItem={({ item }) => {
           const actions = actionsFor(item.status);

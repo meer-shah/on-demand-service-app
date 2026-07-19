@@ -11,7 +11,7 @@ import type { CustomerStackParams } from '../../navigation/types';
 
 export default function MyBookingsScreen() {
   const nav = useNavigation<NativeStackNavigationProp<CustomerStackParams>>();
-  const { data, isLoading, error, refetch } = useBookings();
+  const { data, isLoading, isFetching, error, refetch } = useBookings();
   const cancel = useUpdateBookingStatus();
   const seen = useRef<Record<number, string>>({});
 
@@ -51,7 +51,7 @@ export default function MyBookingsScreen() {
         data={data?.items ?? []}
         keyExtractor={(b) => String(b.id)}
         onRefresh={refetch}
-        refreshing={isLoading}
+        refreshing={isFetching}
         ListEmptyComponent={<EmptyState message="No bookings yet — browse services to book" />}
         renderItem={({ item }) => (
           <Card>

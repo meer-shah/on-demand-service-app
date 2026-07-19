@@ -75,7 +75,9 @@ describe('Services (US-2, US-11)', () => {
     const res = await request(app).get(`/api/services/${service.id}/providers`).set(authHeader(customer.token));
     expect(res.status).toBe(200);
     expect(res.body.items).toHaveLength(1);
-    expect(res.body.items[0].email).toBe('active-prov@t.dev');
+    expect(res.body.items[0].id).toBe(active.user.id);
+    // Only id/name/phone are exposed — not email/passwordHash/timestamps.
+    expect(res.body.items[0].email).toBeUndefined();
     expect(res.body.items[0].passwordHash).toBeUndefined();
   });
 });

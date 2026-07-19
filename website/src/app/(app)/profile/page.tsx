@@ -15,8 +15,10 @@ export default function ProfilePage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
+    if (!name.trim()) return setMsg('Name is required.');
+    if (phone.trim().length < 5) return setMsg('Phone must be at least 5 characters.');
     try {
-      const { user: u } = await update.mutateAsync({ name, phone });
+      const { user: u } = await update.mutateAsync({ name: name.trim(), phone: phone.trim() });
       const token = localStorage.getItem('token');
       if (token) saveAuth(token, u);
       setMsg('Profile saved');

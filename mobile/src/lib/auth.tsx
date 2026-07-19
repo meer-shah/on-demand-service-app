@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import { setOnUnauthorized } from './authEvents';
 import type { Role, User } from './types';
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthState>({} as AuthState);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   // Restore a persisted session on launch.
   useEffect(() => {
@@ -40,9 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setOnUnauthorized(() => {
       AsyncStorage.multiRemove(['token', 'user']);
+      queryClient.clear();
       setUserState(null);
     });
-  }, []);
+  }, [queryClient]);
 
   async function persist(token: string, u: User) {
     await AsyncStorage.multiSet([
@@ -70,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function logout() {
     await AsyncStorage.multiRemove(['token', 'user']);
+    queryClient.clear(); // don't leak the previous account's cached data
     setUserState(null);
   }
 

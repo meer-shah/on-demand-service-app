@@ -64,6 +64,23 @@ describe('Provider offered services (populates ProviderService)', () => {
 
     const providers = await request(app).get(`/api/services/${service.id}/providers`).set(authHeader(customer.token));
     expect(providers.body.items).toHaveLength(1);
-    expect(providers.body.items[0].email).toBe('prov@t.dev');
+    expect(providers.body.items[0].id).toBe(provider.user.id);
+    expect(providers.body.items[0].email).toBeUndefined();
+  });
+
+  test('a deactivated service drops out of my offered list (no save lockout)', async () => {
+    const provider = await makeUser('PROVIDER', 'p2@t.dev');
+    const cat = await prisma.serviceCategory.create({ data: { name: 'Cleaning' } });
+    const s1 = await prisma.service.create({ data: { categoryId: cat.id, name: 'S1', price: 10, durationMinutes: 30 } });
+    const s2 = await prisma.service.create({ data: { categoryId: cat.id, name: 'S2', price: 10, durationMinutes: 30 } });
+    await request(app).put('/api/providers/me/services').set(authHeader(provider.token)).send({ serviceIds: [s1.id, s2.id] });
+
+    await prisma.service.update({ where: { id: s1.id }, data: { isActive: false } });
+
+    const offered = await request(app).get('/api/providers/me/services').set(authHeader(provider.token));
+    expect(offered.body.items.map((o: { serviceId: number }) => o.serviceId)).toEqual([s2.id]);
+
+    const save = await request(app).put('/api/providers/me/services').set(authHeader(provider.token)).send({ serviceIds: [s2.id] });
+    expect(save.status).toBe(200);
   });
 });

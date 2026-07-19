@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { clearAuth, getUser, isAdmin } from '@/lib/auth';
 
 const nav = [
@@ -16,6 +17,7 @@ const nav = [
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
 
   // Client-side guard: only an ADMIN session may see these pages.
@@ -51,6 +53,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <button
             onClick={() => {
               clearAuth();
+              queryClient.clear();
               router.replace('/login');
             }}
             className="text-sm text-gray-600 hover:underline"
