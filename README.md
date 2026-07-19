@@ -11,6 +11,7 @@ A three-sided marketplace (an "Uber/Urban-Company for home services"): **custome
 | **Backend** (`backend/`) | Node.js · TypeScript · Express · Prisma · MySQL | REST API, layered & function-based; Prisma gives typed queries + migrations |
 | **Admin panel** (`admin/`) | Next.js (App Router) · TypeScript · Tailwind · React Query | CRUD management + dashboard |
 | **Mobile app** (`mobile/`) | Expo · React Native · TypeScript · React Navigation · React Query | Customer + provider, one role-aware app |
+| **Website** (`website/`) | Next.js (App Router) · Tailwind · React Query | Customer web app (same flows as the mobile customer side) |
 | **Database** | MySQL 8/9 | Relational schema (`docs/schema.sql`) |
 
 Auth is JWT (Bearer token); role-based access (Customer/Provider/Admin) is enforced server-side on every route. See `docs/api-endpoints.md` for the full API.
@@ -64,6 +65,17 @@ npm start                     # then press 'w' for web, or scan the QR with Expo
 
 > **Physical device note:** `localhost` points at the phone, not your computer. On a real device set `EXPO_PUBLIC_API_URL` to your machine's LAN IP, e.g. `http://192.168.1.20:4300/api`. Emulator/web can use `localhost`.
 
+### 4. Customer website (`website/`)
+
+```bash
+cd website
+cp .env.example .env.local    # NEXT_PUBLIC_API_URL=http://localhost:4300/api
+npm install
+npm run dev                   # → http://localhost:3400  (log in as a customer)
+```
+
+The website mirrors the mobile customer experience (browse → pick provider → book → history/cancel → profile) in the browser, over the same backend.
+
 ## Sample credentials
 
 All seeded accounts use the password **`Password123!`**.
@@ -94,6 +106,7 @@ demo_for_job/
 ├── backend/     # Express + Prisma + MySQL API (+ tests, seed, schema)
 ├── admin/       # Next.js admin panel
 ├── mobile/      # Expo React Native app (customer + provider)
+├── website/     # Next.js customer web app
 ├── docs/        # schema.sql, api-endpoints.md, FOLDER_STRUCTURE.md
 ├── REQUIREMENTS.md   DIAGRAMS.md   BUILD_PLAN.md   DEPLOYMENT.md
 └── CLAUDE.md    # architecture + coding standards
@@ -103,4 +116,4 @@ demo_for_job/
 
 - **Mocked push notification**: implemented as a local on-device notification (`expo-notifications`) that fires when the customer app refetches and sees a booking's status change. Not a real FCM/APNs push — it only fires while the app is open/recently active (documented tradeoff).
 - **Deployment**: see `DEPLOYMENT.md`.
-- The customer **website** ("same as mobile", a plus-point) is consciously deferred — the mobile app + admin cover the core; see `REQUIREMENTS.md` §14.
+- The customer **website** ("same as mobile", a plus-point) is built in `website/` (Next.js).
