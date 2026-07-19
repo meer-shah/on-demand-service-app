@@ -3,7 +3,10 @@ import type { Role } from '@prisma/client';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { parsePagination } from '../lib/pagination';
 import { parseId } from '../lib/parseId';
+import { BadRequestError } from '../errors';
 import * as userService from '../services/user.service';
+
+const ROLES: Role[] = ['CUSTOMER', 'PROVIDER', 'ADMIN'];
 
 export const updateMe = asyncHandler(async (req: Request, res: Response) => {
   const user = await userService.updateMe(req.user!.id, req.body);
@@ -13,8 +16,11 @@ export const updateMe = asyncHandler(async (req: Request, res: Response) => {
 // --- Admin-only ---
 
 export const list = asyncHandler(async (req: Request, res: Response) => {
-  const role = req.query.role as Role | undefined;
-  const result = await userService.listUsers(parsePagination(req.query), role);
+  const roleRaw = req.query.role;
+  if (roleRaw !== undefined && !ROLES.includes(roleRaw as Role)) {
+    throw new BadRequestError('Invalid role filter');
+  }
+  const result = await userService.listUsers(parsePagination(req.query), roleRaw as Role | undefined);
   res.json(result);
 });
 

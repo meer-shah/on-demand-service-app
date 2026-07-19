@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useUsers, useCreateUser, useSetUserActive } from '@/hooks/useAdminData';
+import { useUsers, useCreateUser, useSetUserActive, useBookings } from '@/hooks/useAdminData';
 import { DataTable, type Column } from '@/components/shared/DataTable';
-import { PageHeader } from '@/components/shared/widgets';
+import { PageHeader, StatusBadge } from '@/components/shared/widgets';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -16,12 +16,18 @@ const emptyForm = { name: '', email: '', password: '', phone: '', role: 'PROVIDE
 
 export default function UsersPage() {
   const { data, isLoading, error, refetch } = useUsers();
+  const bookings = useBookings();
   const createUser = useCreateUser();
   const setActive = useSetUserActive();
   const [showCreate, setShowCreate] = useState(false);
   const [toToggle, setToToggle] = useState<User | null>(null);
+  const [viewing, setViewing] = useState<User | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState('');
+
+  const userBookings = viewing
+    ? (bookings.data?.items ?? []).filter((b) => b.customer.id === viewing.id || b.provider.id === viewing.id)
+    : [];
 
   async function submitCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +48,15 @@ export default function UsersPage() {
     { header: 'Phone', render: (u) => u.phone },
     { header: 'Role', render: (u) => <Badge color={roleColor(u.role)}>{u.role}</Badge> },
     { header: 'Status', render: (u) => <Badge color={u.isActive ? 'green' : 'red'}>{u.isActive ? 'Active' : 'Inactive'}</Badge> },
-    { header: '', render: (u) => <Button variant="secondary" onClick={() => setToToggle(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button> },
+    {
+      header: '',
+      render: (u) => (
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setViewing(u)}>View</Button>
+          <Button variant="secondary" onClick={() => setToToggle(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -77,6 +91,38 @@ export default function UsersPage() {
             <Button type="submit" disabled={createUser.isPending}>Create</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={!!viewing} onClose={() => setViewing(null)} title={viewing?.name ?? 'User'}>
+        {viewing && (
+          <div>
+            <p className="text-sm text-gray-600">{viewing.email} · {viewing.phone}</p>
+            <p className="mt-1 mb-4 text-sm">
+              <Badge color={roleColor(viewing.role)}>{viewing.role}</Badge>{' '}
+              <Badge color={viewing.isActive ? 'green' : 'red'}>{viewing.isActive ? 'Active' : 'Inactive'}</Badge>
+            </p>
+            <h3 className="mb-2 text-sm font-medium">Bookings ({userBookings.length})</h3>
+            {bookings.isLoading ? (
+              <p className="text-sm text-gray-500">Loading…</p>
+            ) : userBookings.length ? (
+              <div className="max-h-64 space-y-2 overflow-y-auto">
+                {userBookings.map((b) => (
+                  <div key={b.id} className="flex items-center justify-between rounded border border-gray-200 px-3 py-2 text-sm">
+                    <div>
+                      <div className="font-medium">{b.service.name}</div>
+                      <div className="text-xs text-gray-500">
+                        {b.customer.id === viewing.id ? `provider: ${b.provider.name}` : `customer: ${b.customer.name}`} · {new Date(b.scheduledAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <StatusBadge status={b.status} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No bookings.</p>
+            )}
+          </div>
+        )}
       </Modal>
 
       <ConfirmDialog

@@ -19,7 +19,7 @@ An "Uber/Urban-Company for services" marketplace — three clients over **one sh
 - **Admin panel** (Next.js App Router, TypeScript) — manage users, categories, services, bookings; dashboard.
 - **Backend API** (Node.js + TypeScript + Express + Prisma + MySQL) — the single source of truth both clients talk to; REST + JWT.
 
-Both frontends use **React Query** for server state. Admin styles with Tailwind + shadcn/ui; mobile with NativeWind.
+All frontends use **React Query** for server state. Web apps (admin + website) style with **Tailwind + hand-written reusable components** (planned shadcn/ui, hand-written because its CLI is interactive); mobile uses **React Native `StyleSheet` + a shared `theme.ts`** (planned NativeWind, StyleSheet chosen for zero-config native+web reliability).
 
 ## Architecture that spans files (the big picture)
 

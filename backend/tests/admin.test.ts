@@ -15,6 +15,12 @@ describe('Admin users + dashboard (US-10, US-13)', () => {
     expect((await request(app).get('/api/admin/dashboard').set(authHeader(customer.token))).status).toBe(403);
   });
 
+  test('GET /users with an invalid role filter → 400 (not 500)', async () => {
+    const admin = await makeUser('ADMIN');
+    expect((await request(app).get('/api/users?role=foo').set(authHeader(admin.token))).status).toBe(400);
+    expect((await request(app).get('/api/users?role=PROVIDER').set(authHeader(admin.token))).status).toBe(200);
+  });
+
   test('admin creates a PROVIDER (409 on duplicate, no passwordHash returned)', async () => {
     const admin = await makeUser('ADMIN');
     const body = { name: 'Pat', email: 'pat@t.dev', password: 'password123', phone: '12345', role: 'PROVIDER' };

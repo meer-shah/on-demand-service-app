@@ -279,7 +279,7 @@ Navigation: bottom tab bar, tabs differ by role.
 | Login / Sign Up | Email, password (+ name, phone on signup), submit button | Validation errors inline, loading spinner on submit, wrong-credentials error |
 | Service List (customer) | Category filter, service cards (name, price, duration, image optional) | Loading skeleton, empty state ("no services yet"), error/retry |
 | Service Detail | Description, price, duration, list of providers offering it | Empty state if no providers offer it yet |
-| Book Service | Provider summary, date picker, time picker, confirm button | Disable submit until valid future date/time chosen; submit-in-progress state |
+| Book Service | Provider summary, time selection, confirm button (mobile uses tappable future-slot presets to stay cross-platform without a native date-picker dep; the **website** uses a native `datetime-local` picker) | Only a valid future date/time can be submitted; submit-in-progress state |
 | My Bookings (customer) | List of bookings with status badge, sorted newest-first; Cancel action on `PENDING`/`ACCEPTED` items | Empty state ("no bookings yet" + CTA to browse services); confirm prompt before cancel |
 | Booking Detail | Full booking info + status; Cancel button when cancellable | — |
 | Profile | Name, phone (editable), email (read-only), logout button | Save-success confirmation |
@@ -362,8 +362,8 @@ erDiagram
         int id PK
         int providerId FK
         int dayOfWeek
-        time startTime
-        time endTime
+        string startTime
+        string endTime
         boolean isAvailable
     }
 ```
@@ -431,8 +431,8 @@ erDiagram
 | id | INT | PK |
 | providerId | INT | FK → User (role=PROVIDER) |
 | dayOfWeek | TINYINT | 0–6 |
-| startTime | TIME | required |
-| endTime | TIME | required, > startTime |
+| startTime | VARCHAR(5) | "HH:MM" — stored as a string (regex-validated) rather than SQL TIME to avoid Prisma's TIME→DateTime mapping and timezone ambiguity for a wall-clock time |
+| endTime | VARCHAR(5) | "HH:MM", must be > startTime (validated in the app) |
 | isAvailable | BOOLEAN | default true |
 
 ### 8.3 Relationships
@@ -492,12 +492,12 @@ graph LR
 - No separate global client-state library (Redux/Zustand/Jotai) — React Query's cache plus local component state covers everything this app needs; adding one would be state management for its own sake.
 
 **Admin panel**
-- Next.js App Router, **Tailwind CSS + shadcn/ui** for components (tables, forms, modals, buttons) — chosen over hand-rolled components for build speed and a clean baseline look without a design system to invent.
+- Next.js App Router, **Tailwind CSS with a small set of hand-written reusable components** (Button, Card, Input, Modal, DataTable, StatusBadge). *(Originally planned as shadcn/ui; hand-written because shadcn's generator is an interactive CLI — same two-tier reusability, fewer deps. Applies to both the admin panel and the customer website.)*
 - Thin `fetch` wrapper attaches the Bearer token (from localStorage) and the base API URL to every call; React Query hooks wrap that per resource (`useServices`, `useBookings`, etc.).
 
 **Mobile app**
 - Expo + TypeScript, **React Navigation** (bottom tabs; tab set is chosen at runtime by `user.role` — no manual mode switch).
-- **NativeWind** for styling — same utility-class mental model as the admin panel's Tailwind, so the two frontends share a styling vocabulary even though they're different frameworks.
+- **React Native `StyleSheet` + a shared `theme.ts`** for styling (colours, spacing, per-status colours in one place). *(Originally planned as NativeWind; StyleSheet is zero-config and works on native and web — the app also runs on web via react-native-web — whereas NativeWind's babel/metro config couldn't be verified without a device.)*
 - Axios + AsyncStorage for the token, mirrored against the same API base pattern as the admin panel.
 
 **Notifications (mocked, per assignment scope)**

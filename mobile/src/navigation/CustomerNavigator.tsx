@@ -4,6 +4,7 @@ import ServiceListScreen from '../screens/customer/ServiceListScreen';
 import MyBookingsScreen from '../screens/customer/MyBookingsScreen';
 import ServiceDetailScreen from '../screens/customer/ServiceDetailScreen';
 import BookScreen from '../screens/customer/BookScreen';
+import BookingDetailScreen from '../screens/customer/BookingDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { colors } from '../lib/theme';
 import type { CustomerStackParams, CustomerTabsParams } from './types';
@@ -28,6 +29,7 @@ export function CustomerNavigator() {
       <Stack.Screen name="Tabs" component={CustomerTabs} options={{ headerShown: false }} />
       <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} options={({ route }) => ({ title: route.params.serviceName })} />
       <Stack.Screen name="Book" component={BookScreen} options={{ title: 'Book a service' }} />
+      <Stack.Screen name="BookingDetail" component={BookingDetailScreen} options={{ title: 'Booking' }} />
     </Stack.Navigator>
   );
 }

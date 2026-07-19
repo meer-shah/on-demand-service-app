@@ -11,9 +11,11 @@ const schema = z.object({
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   PORT: z.coerce.number().int().positive().default(4300),
+  // Defaults to the local dev origins (never '*' — see REQUIREMENTS §13). An
+  // operator can still opt into '*' explicitly, but it is never the default.
   CORS_ORIGINS: z
     .string()
-    .default('*')
+    .default('http://localhost:3300,http://localhost:3400,http://localhost:8081,http://localhost:19006')
     .transform((v) => (v === '*' ? '*' : v.split(',').map((o) => o.trim()).filter(Boolean))),
 });
 

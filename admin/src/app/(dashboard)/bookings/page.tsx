@@ -6,7 +6,7 @@ import { DataTable, type Column } from '@/components/shared/DataTable';
 import { PageHeader, StatusBadge } from '@/components/shared/widgets';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { Select, Field } from '@/components/ui/Input';
+import { Select, Field, Input } from '@/components/ui/Input';
 import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
 import type { Booking } from '@/lib/types';
 
@@ -29,8 +29,21 @@ export default function BookingsPage() {
   const [editing, setEditing] = useState<Booking | null>(null);
   const [nextStatus, setNextStatus] = useState('');
   const [formError, setFormError] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [search, setSearch] = useState('');
 
-  const items = (data?.items ?? []).filter((b) => !statusFilter || b.status === statusFilter);
+  const items = (data?.items ?? []).filter((b) => {
+    if (statusFilter && b.status !== statusFilter) return false;
+    const day = b.scheduledAt.slice(0, 10); // YYYY-MM-DD
+    if (fromDate && day < fromDate) return false;
+    if (toDate && day > toDate) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      if (!b.customer.name.toLowerCase().includes(q) && !b.provider.name.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
 
   function openOverride(b: Booking) {
     setEditing(b);
@@ -70,18 +83,29 @@ export default function BookingsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Bookings"
-        action={
-          <div className="w-48">
-            <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              {ALL_STATUSES.map((s) => (
-                <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All statuses'}</option>
-              ))}
-            </Select>
-          </div>
-        }
-      />
+      <PageHeader title="Bookings" />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <div className="w-44">
+          <label className="mb-1 block text-xs text-gray-500">Status</label>
+          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            {ALL_STATUSES.map((s) => (
+              <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All statuses'}</option>
+            ))}
+          </Select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-gray-500">From</label>
+          <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-gray-500">To</label>
+          <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+        </div>
+        <div className="min-w-[12rem] flex-1">
+          <label className="mb-1 block text-xs text-gray-500">Search customer / provider</label>
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name…" />
+        </div>
+      </div>
       {isLoading ? (
         <LoadingState />
       ) : error ? (
@@ -89,7 +113,7 @@ export default function BookingsPage() {
       ) : items.length ? (
         <DataTable columns={columns} data={items} rowKey={(b) => b.id} />
       ) : (
-        <EmptyState message={statusFilter ? 'No bookings with that status' : 'No bookings yet'} />
+        <EmptyState message={statusFilter || fromDate || toDate || search ? 'No bookings match these filters' : 'No bookings yet'} />
       )}
 
       <Modal open={!!editing} onClose={() => setEditing(null)} title={`Change status — booking #${editing?.id}`}>

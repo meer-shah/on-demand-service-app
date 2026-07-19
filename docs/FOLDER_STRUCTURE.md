@@ -129,7 +129,7 @@ mobile/
 ├── App.tsx
 ├── app.json                      # Expo config
 ├── .env / .env.example           # EXPO_PUBLIC_API_URL
-├── tailwind.config.js            # NativeWind
+│   └── theme.ts                  # StyleSheet design tokens (colours, spacing, per-status colours)
 └── package.json
 ```
 
@@ -154,7 +154,7 @@ admin/
 │   │   ├── layout.tsx            # root — wraps React Query provider
 │   │   └── providers.tsx
 │   ├── components/
-│   │   ├── ui/                   # shadcn/ui — Button, Table, Dialog, Input, Card, Badge (generated)
+│   │   ├── ui/                   # hand-written Tailwind — Button, Input, Card, Badge, Modal, states
 │   │   └── shared/               # composed, app-aware, reused across pages
 │   │       ├── DataTable.tsx     # ← biggest reuse: Users, Services, Categories, Bookings all render tables
 │   │       ├── StatCard.tsx      # dashboard tiles — mapped over the metrics

@@ -74,7 +74,7 @@ CREATE TABLE `bookings` (
 CREATE TABLE `provider_availability` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `providerId` INTEGER NOT NULL,
-    `dayOfWeek` INTEGER NOT NULL,
+    `dayOfWeek` TINYINT NOT NULL,
     `startTime` VARCHAR(5) NOT NULL,
     `endTime` VARCHAR(5) NOT NULL,
     `isAvailable` BOOLEAN NOT NULL DEFAULT true,

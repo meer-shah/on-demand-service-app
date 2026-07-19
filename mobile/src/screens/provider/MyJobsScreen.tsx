@@ -1,8 +1,18 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useBookings, useUpdateBookingStatus } from '../../lib/hooks';
 import { Screen, Card, Button, StatusBadge, Loading, EmptyState, ErrorView } from '../../components/ui';
-import { colors, spacing } from '../../lib/theme';
+import { colors, radius, spacing } from '../../lib/theme';
 import type { BookingStatus } from '../../lib/types';
+
+const SEGMENTS = [
+  { key: 'PENDING', label: 'Pending' },
+  { key: 'ACCEPTED', label: 'Accepted' },
+  { key: 'IN_PROGRESS', label: 'Active' },
+  { key: 'PAST', label: 'Past' },
+] as const;
+type Segment = (typeof SEGMENTS)[number]['key'];
+const PAST: BookingStatus[] = ['COMPLETED', 'REJECTED', 'CANCELLED'];
 
 type Action = { label: string; next: BookingStatus; variant?: 'primary' | 'danger' | 'secondary' };
 
@@ -23,19 +33,30 @@ function actionsFor(status: BookingStatus): Action[] {
 export default function MyJobsScreen() {
   const { data, isLoading, error, refetch } = useBookings();
   const update = useUpdateBookingStatus();
+  const [seg, setSeg] = useState<Segment>('PENDING');
 
   if (isLoading) return <Screen><Loading /></Screen>;
   if (error) return <Screen><ErrorView onRetry={refetch} /></Screen>;
 
+  const filtered = (data?.items ?? []).filter((b) => (seg === 'PAST' ? PAST.includes(b.status) : b.status === seg));
+
   return (
     <Screen>
+      <View style={styles.segments}>
+        {SEGMENTS.map((s) => (
+          <Pressable key={s.key} onPress={() => setSeg(s.key)} style={[styles.seg, seg === s.key && styles.segActive]}>
+            <Text style={[styles.segText, seg === s.key && styles.segTextActive]}>{s.label}</Text>
+          </Pressable>
+        ))}
+      </View>
       <FlatList
+        style={{ flex: 1 }}
         contentContainerStyle={{ padding: spacing.lg }}
-        data={data?.items ?? []}
+        data={filtered}
         keyExtractor={(b) => String(b.id)}
         onRefresh={refetch}
         refreshing={isLoading}
-        ListEmptyComponent={<EmptyState message="No jobs assigned yet" />}
+        ListEmptyComponent={<EmptyState message="No jobs in this tab" />}
         renderItem={({ item }) => {
           const actions = actionsFor(item.status);
           return (
@@ -65,6 +86,11 @@ export default function MyJobsScreen() {
 }
 
 const styles = StyleSheet.create({
+  segments: { flexDirection: 'row', gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.border },
+  seg: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: 'center' },
+  segActive: { backgroundColor: colors.brand },
+  segText: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+  segTextActive: { color: colors.white },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   name: { fontSize: 16, fontWeight: '600', color: colors.text, flex: 1, marginRight: spacing.sm },
   meta: { fontSize: 13, color: colors.muted, marginTop: spacing.xs },

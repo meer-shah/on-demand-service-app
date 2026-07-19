@@ -191,8 +191,8 @@ erDiagram
         int id PK
         int providerId FK
         int dayOfWeek
-        time startTime
-        time endTime
+        string startTime
+        string endTime
         boolean isAvailable
     }
 ```

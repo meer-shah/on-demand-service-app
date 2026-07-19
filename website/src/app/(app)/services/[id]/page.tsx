@@ -18,11 +18,15 @@ export default function ServiceBookPage() {
   const [address, setAddress] = useState('');
   const [error, setError] = useState('');
 
+  // For the datetime-local `min` attribute (blocks past dates in the picker).
+  const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
   async function book(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     if (!providerId) return setError('Please select a provider.');
     if (!when) return setError('Please pick a date & time.');
+    if (new Date(when).getTime() <= Date.now()) return setError('Please pick a date & time in the future.');
     try {
       await create.mutateAsync({ serviceId: id, providerId, scheduledAt: new Date(when).toISOString(), address: address || undefined });
       router.push('/bookings');
@@ -58,7 +62,7 @@ export default function ServiceBookPage() {
 
       <form onSubmit={book} className="max-w-sm">
         <Field label="Date & time">
-          <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+          <Input type="datetime-local" min={nowLocal} value={when} onChange={(e) => setWhen(e.target.value)} />
         </Field>
         <Field label="Address (optional)">
           <Input value={address} onChange={(e) => setAddress(e.target.value)} />

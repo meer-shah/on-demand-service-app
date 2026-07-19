@@ -97,7 +97,7 @@ Gate: all green, no 500s, every response matches §11 shapes.
 ## Phase 2 — Admin panel (Next.js), page by page
 
 **Chunk 2.1 — Admin scaffold + auth**
-- Builds: Next.js App Router + Tailwind + shadcn/ui + React Query provider; `lib/api.ts` (Bearer from localStorage), `lib/auth.ts` (guard), `/login` page, dashboard route-group layout (sidebar).
+- Builds: Next.js App Router + Tailwind + hand-written reusable components (planned shadcn/ui) + React Query provider; `lib/api.ts` (Bearer from localStorage), `lib/auth.ts` (guard), `/login` page, dashboard route-group layout (sidebar).
 - Satisfies: US-9; admin-only session.
 - Test (gate): admin logs in and reaches the dashboard shell; a customer/provider login is rejected (403 surfaced as an error, not a crash); an unauthenticated visit to a protected page redirects to `/login`.
 
@@ -119,7 +119,7 @@ Drive a full management flow through the UI: create category → create service 
 ## Phase 3 — Mobile app (Expo), flow by flow
 
 **Chunk 3.1 — Mobile scaffold + auth + role-aware nav**
-- Builds: Expo + TS + NativeWind + React Navigation + React Query; `lib/api.ts` (axios + token interceptor), `lib/auth.ts` (AsyncStorage), auth screens, `RootNavigator` + `TabNavigator` that picks the tab set by `user.role`.
+- Builds: Expo + TS + StyleSheet/theme.ts (planned NativeWind) + React Navigation + React Query; `lib/api.ts` (fetch + AsyncStorage token), `lib/auth.tsx` (context), auth screens, `RootNavigator` + `TabNavigator` that picks the tab set by `user.role`.
 - Satisfies: US-1 (mobile side); role-aware routing.
 - Test (gate): customer login → customer tabs (Home/My Bookings/Profile); provider login → provider tabs (My Jobs/Availability/Profile); signup creates a CUSTOMER and lands logged-in; token persists across app reload.
 

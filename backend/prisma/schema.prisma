@@ -114,9 +114,11 @@ model Booking {
 model ProviderAvailability {
   id          Int     @id @default(autoincrement())
   providerId  Int
-  dayOfWeek   Int // 0 (Sun) – 6 (Sat)
-  startTime   String  @db.VarChar(5) // "HH:MM"
-  endTime     String  @db.VarChar(5) // "HH:MM"
+  dayOfWeek   Int     @db.TinyInt // 0 (Sun) – 6 (Sat)
+  // Time-of-day stored as "HH:MM" strings (validated by regex): avoids Prisma's
+  // awkward TIME→DateTime mapping and any timezone ambiguity for a wall-clock time.
+  startTime   String  @db.VarChar(5)
+  endTime     String  @db.VarChar(5)
   isAvailable Boolean @default(true)
 
   provider User @relation(fields: [providerId], references: [id], onDelete: Cascade)

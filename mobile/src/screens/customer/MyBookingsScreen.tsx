@@ -1,12 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useBookings, useUpdateBookingStatus } from '../../lib/hooks';
 import { Screen, Card, Button, StatusBadge, Loading, EmptyState, ErrorView } from '../../components/ui';
 import { ensureNotificationPermission, notifyStatusChanges } from '../../lib/notifications';
 import { colors, spacing } from '../../lib/theme';
 import type { Booking } from '../../lib/types';
+import type { CustomerStackParams } from '../../navigation/types';
 
 export default function MyBookingsScreen() {
+  const nav = useNavigation<NativeStackNavigationProp<CustomerStackParams>>();
   const { data, isLoading, error, refetch } = useBookings();
   const cancel = useUpdateBookingStatus();
   const seen = useRef<Record<number, string>>({});
@@ -44,7 +48,7 @@ export default function MyBookingsScreen() {
         refreshing={isLoading}
         ListEmptyComponent={<EmptyState message="No bookings yet — browse services to book" />}
         renderItem={({ item }) => (
-          <Card>
+          <Card onPress={() => nav.navigate('BookingDetail', { bookingId: item.id })}>
             <View style={styles.row}>
               <Text style={styles.name}>{item.service.name}</Text>
               <StatusBadge status={item.status} />
