@@ -32,10 +32,20 @@ export default function AvailabilityScreen() {
 
   async function onSave() {
     setMsg('');
-    const slots = rows
-      .map((r, i) => ({ dayOfWeek: i, startTime: r.startTime, endTime: r.endTime, enabled: r.enabled }))
-      .filter((r) => r.enabled)
-      .map(({ dayOfWeek, startTime, endTime }) => ({ dayOfWeek, startTime, endTime }));
+    const enabled = rows.map((r, i) => ({ ...r, dayOfWeek: i })).filter((r) => r.enabled);
+    // Inline validation before hitting the API.
+    const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+    for (const r of enabled) {
+      if (!timeRe.test(r.startTime) || !timeRe.test(r.endTime)) {
+        setMsg('Times must be in HH:MM format (e.g. 09:00).');
+        return;
+      }
+      if (r.startTime >= r.endTime) {
+        setMsg('Each day\'s start time must be before its end time.');
+        return;
+      }
+    }
+    const slots = enabled.map(({ dayOfWeek, startTime, endTime }) => ({ dayOfWeek, startTime, endTime }));
     try {
       await save.mutateAsync(slots);
       setMsg('Availability saved');

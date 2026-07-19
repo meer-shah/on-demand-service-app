@@ -18,6 +18,7 @@ export type CustomerTabsParams = {
 
 export type ProviderTabsParams = {
   Jobs: undefined;
+  Services: undefined;
   Availability: undefined;
   Profile: undefined;
 };

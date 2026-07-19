@@ -30,6 +30,11 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const setActive = asyncHandler(async (req: Request, res: Response) => {
-  const user = await userService.setUserActive(parseId(req.params.id), req.body.isActive);
+  const id = parseId(req.params.id);
+  // An admin cannot deactivate their own account (would lock themselves out).
+  if (id === req.user!.id && req.body.isActive === false) {
+    throw new BadRequestError('You cannot deactivate your own account');
+  }
+  const user = await userService.setUserActive(id, req.body.isActive);
   res.json({ user });
 });

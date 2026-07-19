@@ -2,14 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project status: DESIGNED, NOT YET BUILT
+## Project status: BUILT (backend + admin + mobile + website)
 
-This repo is a full-stack take-home assignment (`Full Stack Developer Assignment.pdf`) that has been **fully planned but not yet implemented**. There is no application code, no `package.json`, and it is not yet a git repo — only design documents. Before writing any code, read the design docs below; they are the authoritative source of truth and encode decisions already made with the user. Do not re-litigate settled decisions or contradict the docs — update them if a decision genuinely changes.
+This repo is a full-stack take-home assignment (`Full Stack Developer Assignment.pdf`) that is **fully planned AND implemented**: a tested backend (`backend/`), an admin panel (`admin/`), a role-aware mobile app (`mobile/`), and a customer website (`website/`), all under git. The design docs below remain the authoritative spec and encode decisions already made with the user — read them before changing behavior, keep them in sync with the code, and don't re-litigate settled decisions. (Build status detail: backend `npm test` is the source of truth for backend behavior; frontends are typecheck/build-verified.)
 
 **Read these first (in order):**
 1. `REQUIREMENTS.md` — the master spec: 15 numbered sections (features, user stories US-1..US-16, use cases UC-1..UC-7, UI, data model, technical architecture, per-endpoint acceptance criteria, and a "Decisions (finalized)" section).
 2. `DIAGRAMS.md` — 10 Mermaid diagrams: use-case, architecture, module-dependency, ERD, DFD, sequences, booking state machine, validation flowchart. Kept in sync with REQUIREMENTS.
-3. `docs/FOLDER_STRUCTURE.md` — the target folder layout for all three apps + the frontend reusability model.
+3. `docs/FOLDER_STRUCTURE.md` — the folder layout for the apps + the frontend reusability model.
 4. `INTERVIEW_PREP.md` — a living Q&A doc; see the upkeep rule below.
 
 ## What is being built

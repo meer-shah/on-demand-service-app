@@ -52,6 +52,22 @@ export function useSetAvailability() {
   });
 }
 
+// Which services this provider offers (basis of the customer's provider list).
+export function useOfferedServices() {
+  return useQuery({
+    queryKey: ['offered-services'],
+    queryFn: () => api<{ items: { serviceId: number }[] }>('/providers/me/services'),
+  });
+}
+
+export function useSetOfferedServices() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (serviceIds: number[]) => api('/providers/me/services', { method: 'PUT', body: JSON.stringify({ serviceIds }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['offered-services'] }),
+  });
+}
+
 // Profile (US-5) -------------------------------------------------------------
 export function useUpdateProfile() {
   return useMutation({

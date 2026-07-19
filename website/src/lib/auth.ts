@@ -29,6 +29,11 @@ export async function login(email: string, password: string): Promise<AuthUser> 
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
+  // This site is the customer web app. Providers use the mobile app; admins use
+  // the admin panel — reject them here rather than showing the wrong UI.
+  if (user.role !== 'CUSTOMER') {
+    throw new Error('This site is for customers. Providers use the mobile app; admins use the admin panel.');
+  }
   saveAuth(token, user);
   return user;
 }

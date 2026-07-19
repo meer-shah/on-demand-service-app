@@ -25,6 +25,21 @@ describe('Auth (US-1) + self-profile (US-5)', () => {
     expect(res.status).toBe(409);
   });
 
+  test('can register as PROVIDER; cannot self-register as ADMIN', async () => {
+    const prov = await request(app).post('/api/auth/register').send({ ...reg, email: 'p@test.dev', role: 'PROVIDER' });
+    expect(prov.status).toBe(201);
+    expect(prov.body.user.role).toBe('PROVIDER');
+    const adminAttempt = await request(app).post('/api/auth/register').send({ ...reg, email: 'a@test.dev', role: 'ADMIN' });
+    expect(adminAttempt.status).toBe(400);
+  });
+
+  test("a deactivated user's still-valid token is rejected (401)", async () => {
+    const registered = await request(app).post('/api/auth/register').send(reg);
+    await prisma.user.update({ where: { email: reg.email }, data: { isActive: false } });
+    const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${registered.body.token}`);
+    expect(res.status).toBe(401);
+  });
+
   test('password < 8 chars → 400', async () => {
     const res = await request(app).post('/api/auth/register').send({ ...reg, password: 'short' });
     expect(res.status).toBe(400);

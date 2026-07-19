@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useBookings, useUpdateBookingStatus } from '../../lib/hooks';
@@ -29,10 +29,16 @@ export default function MyBookingsScreen() {
   }, [data]);
 
   function onCancel(b: Booking) {
-    Alert.alert('Cancel booking', `Cancel your "${b.service.name}" booking?`, [
-      { text: 'No' },
-      { text: 'Yes', style: 'destructive', onPress: () => cancel.mutate({ id: b.id, status: 'CANCELLED' }) },
-    ]);
+    const doCancel = () => cancel.mutate({ id: b.id, status: 'CANCELLED' });
+    // Alert.alert is a no-op on react-native-web, so use window.confirm there.
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.confirm(`Cancel your "${b.service.name}" booking?`)) doCancel();
+    } else {
+      Alert.alert('Cancel booking', `Cancel your "${b.service.name}" booking?`, [
+        { text: 'No' },
+        { text: 'Yes', style: 'destructive', onPress: doCancel },
+      ]);
+    }
   }
 
   if (isLoading) return <Screen><Loading /></Screen>;
@@ -48,14 +54,16 @@ export default function MyBookingsScreen() {
         refreshing={isLoading}
         ListEmptyComponent={<EmptyState message="No bookings yet — browse services to book" />}
         renderItem={({ item }) => (
-          <Card onPress={() => nav.navigate('BookingDetail', { bookingId: item.id })}>
-            <View style={styles.row}>
-              <Text style={styles.name}>{item.service.name}</Text>
-              <StatusBadge status={item.status} />
-            </View>
-            <Text style={styles.meta}>with {item.provider.name}</Text>
-            <Text style={styles.meta}>{new Date(item.scheduledAt).toLocaleString()}</Text>
-            {item.address ? <Text style={styles.meta}>{item.address}</Text> : null}
+          <Card>
+            <Pressable onPress={() => nav.navigate('BookingDetail', { bookingId: item.id })}>
+              <View style={styles.row}>
+                <Text style={styles.name}>{item.service.name}</Text>
+                <StatusBadge status={item.status} />
+              </View>
+              <Text style={styles.meta}>with {item.provider.name}</Text>
+              <Text style={styles.meta}>{new Date(item.scheduledAt).toLocaleString()}</Text>
+              {item.address ? <Text style={styles.meta}>{item.address}</Text> : null}
+            </Pressable>
             {(item.status === 'PENDING' || item.status === 'ACCEPTED') && (
               <View style={{ marginTop: spacing.md }}>
                 <Button title="Cancel booking" variant="danger" onPress={() => onCancel(item)} />

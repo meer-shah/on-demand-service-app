@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireUnauthorized } from './authEvents';
 
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4300/api';
 
@@ -26,6 +27,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
+    // 401 = token expired / account deactivated → force a logout.
+    if (res.status === 401) fireUnauthorized();
     throw new ApiError(res.status, (data as { error?: string })?.error ?? 'Request failed', data);
   }
   return data as T;

@@ -1,5 +1,10 @@
+import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import type { Booking } from './types';
+
+// Local notifications aren't meaningfully supported under react-native-web here,
+// and the permission APIs can throw — so we no-op on web.
+const isWeb = Platform.OS === 'web';
 
 // Mocked "push": a local on-device notification, fired when the customer app
 // notices (on refetch) that a booking's status changed since it last saw it.
@@ -16,6 +21,7 @@ Notifications.setNotificationHandler({
 let permissionAsked = false;
 
 export async function ensureNotificationPermission(): Promise<boolean> {
+  if (isWeb) return false;
   if (permissionAsked) {
     const current = await Notifications.getPermissionsAsync();
     return current.granted;
@@ -39,7 +45,7 @@ export async function notifyStatusChanges(
     if (previous[b.id] && previous[b.id] !== b.status) changed.push(b);
   }
 
-  if (changed.length) {
+  if (changed.length && !isWeb) {
     const granted = await ensureNotificationPermission();
     if (granted) {
       for (const b of changed) {

@@ -55,6 +55,12 @@ describe('Admin users + dashboard (US-10, US-13)', () => {
     expect((await request(app).patch('/api/users/999999').set(authHeader(admin.token)).send({ isActive: false })).status).toBe(404);
   });
 
+  test('admin cannot deactivate their own account → 400', async () => {
+    const admin = await makeUser('ADMIN');
+    const res = await request(app).patch(`/api/users/${admin.user.id}`).set(authHeader(admin.token)).send({ isActive: false });
+    expect(res.status).toBe(400);
+  });
+
   test('dashboard returns live counts and bookings-by-status', async () => {
     const admin = await makeUser('ADMIN', 'admin@t.dev');
     const provider = await makeUser('PROVIDER', 'prov@t.dev');

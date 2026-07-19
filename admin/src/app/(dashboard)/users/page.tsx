@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Field, Select } from '@/components/ui/Input';
 import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
+import { getUser } from '@/lib/auth';
 import type { User } from '@/lib/types';
 
 const emptyForm = { name: '', email: '', password: '', phone: '', role: 'PROVIDER' };
@@ -24,6 +25,7 @@ export default function UsersPage() {
   const [viewing, setViewing] = useState<User | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState('');
+  const currentUserId = getUser()?.id;
 
   const userBookings = viewing
     ? (bookings.data?.items ?? []).filter((b) => b.customer.id === viewing.id || b.provider.id === viewing.id)
@@ -53,7 +55,11 @@ export default function UsersPage() {
       render: (u) => (
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setViewing(u)}>View</Button>
-          <Button variant="secondary" onClick={() => setToToggle(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>
+          {u.id === currentUserId ? (
+            <span className="px-3 py-2 text-xs text-gray-400">you</span>
+          ) : (
+            <Button variant="secondary" onClick={() => setToToggle(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>
+          )}
         </div>
       ),
     },

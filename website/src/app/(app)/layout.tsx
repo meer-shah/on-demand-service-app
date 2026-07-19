@@ -17,7 +17,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!getUser()) router.replace('/login');
+    const u = getUser();
+    // Customer-only site: no session, or a non-customer session → back to login.
+    if (!u || u.role !== 'CUSTOMER') router.replace('/login');
     else setReady(true);
   }, [router]);
 

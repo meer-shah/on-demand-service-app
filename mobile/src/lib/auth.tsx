@@ -1,13 +1,15 @@
 import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from './api';
-import type { User } from './types';
+import { setOnUnauthorized } from './authEvents';
+import type { Role, User } from './types';
 
 interface SignupInput {
   name: string;
   email: string;
   password: string;
   phone: string;
+  role?: Extract<Role, 'CUSTOMER' | 'PROVIDER'>;
 }
 
 interface AuthState {
@@ -32,6 +34,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (raw) setUserState(JSON.parse(raw) as User);
       setLoading(false);
     })();
+  }, []);
+
+  // Log out automatically when the API reports 401 (expired / deactivated).
+  useEffect(() => {
+    setOnUnauthorized(() => {
+      AsyncStorage.multiRemove(['token', 'user']);
+      setUserState(null);
+    });
   }, []);
 
   async function persist(token: string, u: User) {

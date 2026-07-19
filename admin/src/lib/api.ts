@@ -29,6 +29,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
+    // 401 = token expired / account deactivated → clear session and bounce to login.
+    if (res.status === 401 && typeof window !== 'undefined') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (!window.location.pathname.startsWith('/login')) window.location.href = '/login';
+    }
     throw new ApiError(res.status, (data as { error?: string })?.error ?? 'Request failed', data);
   }
   return data as T;

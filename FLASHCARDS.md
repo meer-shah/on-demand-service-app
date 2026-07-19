@@ -144,3 +144,277 @@ else → render <CustomerTabs /> (Home · My Bookings · Profile)
 Same login screen, same app binary — no "switch mode" toggle, no separate app. The tab bar that mounts after login is conditional on one field, decided **once, client-side, for UI convenience**. The actual security boundary (what data can be fetched/mutated) is enforced separately server-side, regardless of which tabs happen to be showing.
 
 </details>
+
+---
+
+## Card 8 — Functions vs. classes (code style)
+
+**Q: Why is the backend function-based instead of class-based? Isn't that less "enterprise"?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- You only need a class when something has to **remember things over time** (state) and act on it, OR when you have several versions of the same thing that **behave differently** (polymorphism — like different payment types).
+- This project has neither. It's just: take input → ask the database → send an answer. Nothing to remember between calls.
+- Making empty classes anyway isn't "more professional" — it's just extra unneeded steps (a constructor nobody uses).
+- The rest of the stack (Express, Prisma, React) is already function-based — staying functional keeps **one consistent style** across the whole project.
+- Classes ARE used, correctly, in one place: error types like `NotFoundError`. Because you need to check "what *type* of error is this?" and classes are good at that.
+- Reusability: with functions, you grab just the one you need. With a class, you'd have to bring in the whole class to use one small part of it.
+
+</details>
+
+---
+
+## Card 9 — Sensible use of AI tools
+
+**Q: How do you know you actually understand the AI-generated code, and didn't just accept whatever it wrote?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- **Workflow**: planning docs got written *first* — requirements, diagrams, the booking state machine — and reviewed for consistency **before** any code got written.
+- **Concrete proof**: that review caught real problems — e.g. a rule that both allowed *and* forbade cancelling an already-cancelled booking (it contradicted itself).
+- **The real test**: can defend every non-trivial decision under questioning — which is exactly what this whole mock interview has been proving.
+- Security-sensitive parts were reviewed by hand: JWT checks, role checks, password hashing, the safe-update (compare-and-set) pattern.
+- **Honest split**: AI is fast at scaffolding and boilerplate. The architecture, the tradeoffs, and the security review are yours.
+
+</details>
+
+---
+
+## Card 10 — JWT storage: localStorage vs. httpOnly cookie
+
+**Q: Why store the JWT in localStorage instead of an httpOnly cookie? Isn't that an XSS risk?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- **Acknowledge the real risk**: an httpOnly cookie can't be read by JavaScript at all — safer. localStorage *can* be read by any script on the page — if there's an XSS bug anywhere, the token can be stolen.
+- **Why localStorage anyway**: the mobile app has **no cookie option at all** (React Native has to use AsyncStorage). Using the same pattern on the web admin panel too means **one auth method across both apps**, instead of building two different ones.
+- **What you'd do for real**: for a genuinely high-security production system, build separate cookie-based auth just for the web admin panel, since mobile's constraint doesn't force that choice there.
+- **Cookies aren't risk-free either** — they trade XSS risk for CSRF risk, which needs its own defense (like `SameSite` cookies).
+
+</details>
+
+---
+
+## Card 11 — Testing strategy
+
+**Q: Why integration tests against a real test database instead of unit tests with a mocked Prisma client?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- A mock only tests **your assumptions** about how the database behaves. If your assumption is wrong, the mock just agrees with you anyway — it can't catch reality being different.
+- What's actually worth testing here: **auth/role checks** (does a bad login get rejected?), the **booking state machine** (does an invalid status jump get blocked?), and the **safe-update race protection** (compare-and-set).
+- Supertest makes real HTTP requests against your actual Express app — it tests the **whole stack end to end** (route → middleware → controller → service → database → response), not just one function in isolation.
+
+</details>
+
+---
+
+## Card 12 — `any` vs `unknown`
+
+**Q: What's the real difference between `any` and `unknown`?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- `any` — TypeScript **stops checking it completely**. You can do anything with it. Unsafe, avoid it.
+- `unknown` — can hold anything too, but you **must check what it is** before using it. Safe version of `any`.
+- **Use case:** `unknown` is used for untrusted things — like `catch (err: unknown)` in an error handler, before you know what type of error it actually is.
+
+</details>
+
+---
+
+## Card 13 — The event loop
+
+**Q: What does "the event loop" mean, in one simple sentence?**
+
+<details>
+<summary>Reveal answer</summary>
+
+Node runs on **one thread**, but instead of waiting around for slow things (like a database call), it moves on to other work and comes back when the slow thing finishes.
+
+**Use case:** 50 customers hit "book now" at the same second. Node doesn't need 50 threads — while one request waits on the database, it's already working on the next one.
+
+</details>
+
+---
+
+## Card 14 — `PATCH` vs `PUT`
+
+**Q: What's the difference between `PATCH` and `PUT`?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- `PUT` = **replace the whole thing** — send the complete object, it overwrites everything.
+- `PATCH` = **update just part of it** — send only the fields you want to change.
+- **Use case (yours):** `PUT /providers/me/availability` replaces the *entire* week's schedule at once. `PATCH /bookings/:id/status` changes just the one `status` field.
+
+</details>
+
+---
+
+## Card 15 — Database index
+
+**Q: What is an index, and why does it speed up queries?**
+
+<details>
+<summary>Reveal answer</summary>
+
+An index is a lookup structure — like the index at the back of a book — that lets the database **jump straight to matching rows** instead of scanning every row one by one. It can be built on *any* column, even ones that repeat a lot (not just unique IDs — a `status` column with many repeats can still be indexed).
+
+**Use case (yours):** `Booking.customerId`, `providerId`, and `status` are indexed, because every list/filter query in the app hits those columns.
+
+</details>
+
+---
+
+## Card 16 — Prisma `include` vs `select`
+
+**Q: What's the difference between `include` and `select` in a Prisma query?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- `include` = get the normal fields **plus** related data from another table (e.g., a booking + its service name + provider name, in one query).
+- `select` = pick out **only** specific fields, dropping everything else.
+- **Use case (yours):** `include` avoids firing a separate query per row when listing bookings (the N+1 problem). `select` is how you'd return only `name` + `email`, never `passwordHash`.
+
+</details>
+
+---
+
+## Card 17 — React `key` prop
+
+**Q: What's a `key` prop in a list, and why does React need it?**
+
+<details>
+<summary>Reveal answer</summary>
+
+A `key` tells React **which item is which** when a list changes (items added, removed, reordered) — so it knows "this is the same item as before" instead of rebuilding everything from scratch.
+
+**Use case (yours):** rendering bookings with `.map()` — each card gets `key={booking.id}`. If one booking is cancelled and removed, React only removes that one card.
+
+</details>
+
+---
+
+## Card 18 — `FlatList` vs. `ScrollView`
+
+**Q: Why use `FlatList` instead of `ScrollView` + `.map()` for a long list?**
+
+<details>
+<summary>Reveal answer</summary>
+
+`ScrollView` + `.map()` renders **every item at once**, even ones off-screen — gets slow as the list grows. `FlatList` only renders what's **currently visible** (plus a small buffer) and reuses those components as you scroll — called "virtualization."
+
+**Use case (yours):** booking history uses `FlatList` — even with hundreds of past bookings, only the visible ones render, so scrolling stays smooth.
+
+</details>
+
+---
+
+## Card 19 — Server Component vs. Client Component (Next.js)
+
+**Q: What's the difference between a Server Component and a Client Component?**
+
+<details>
+<summary>Reveal answer</summary>
+
+- **Server Component** — runs only on the server, before it reaches the browser. Can talk directly to the database, use secrets — but **no `useState`, no `onClick`, no interactivity**.
+- **Client Component** — marked `"use client"`, runs in the browser. Can do all the interactive stuff, but can't touch server-only secrets directly.
+- **Use case (yours):** the admin panel is mostly forms/tables/buttons you click — that's Client Components. Something that just *displays* data with zero interaction (like a stat card) could stay a Server Component.
+
+</details>
+
+---
+
+## Card 20 — `staleTime` (React Query)
+
+**Q: What's `staleTime`, and why does it matter?**
+
+<details>
+<summary>Reveal answer</summary>
+
+How long React Query treats cached data as "still fresh" before it'll bother refetching. While fresh, it just uses the cache — even on refocus. Once `staleTime` passes, it refetches on the next chance.
+
+**Use case (yours):** services list barely changes → longer `staleTime` (less server load). Bookings change often → short/zero `staleTime`, so refetch-on-focus catches changes fast — which the mocked notification depends on.
+
+</details>
+
+---
+
+## Card 21 — bcrypt vs. a fast hash (MD5/SHA-256)
+
+**Q: Why bcrypt instead of a fast hash like MD5 or SHA-256 for passwords?**
+
+<details>
+<summary>Reveal answer</summary>
+
+MD5/SHA-256 are designed to be **fast** — bad for passwords, because an attacker with stolen hashes can try billions of guesses per second. **bcrypt is deliberately slow** (tunable via "cost factor"), so cracking stays impractical even with stolen hashes. It also auto-adds a random **salt** per password, so identical passwords don't produce identical hashes.
+
+**Use case (yours):** passwords hashed with bcrypt at cost factor 10 — even a stolen `User` table can't be brute-forced quickly.
+
+</details>
+
+---
+
+## Card 22 — Monolith vs. microservices
+
+**Q: Why is a monolith the right call here instead of microservices?**
+
+<details>
+<summary>Reveal answer</summary>
+
+Microservices earn their place when you have **multiple teams needing independent deploys**, or genuinely different scaling needs per piece. This app has neither — one small system, modest scale, everything shares the same data. Splitting it adds **real cost**: network calls instead of function calls, and no single shared database transaction, for zero benefit here.
+
+**Use case (yours):** booking creation checks the provider offers the service AND creates the booking — as a monolith, that's one atomic transaction. As microservices, you'd need to coordinate that across two services with no shared transaction.
+
+</details>
+
+---
+
+## Card 23 — Single Responsibility Principle (SRP)
+
+**Q: Give a concrete example of SRP from your own code.**
+
+<details>
+<summary>Reveal answer</summary>
+
+SRP = **one reason to change** — not just "it does its own work" (too vague to count as an answer).
+
+**Use case (yours):** `booking.controller.ts` only handles request/response — no business logic, that lives in `booking.service.ts`. If the *rule* for accepting a booking changes, only the service file changes. If the *response format* changes, only the controller changes. Two different reasons to change, two different files.
+
+</details>
+
+---
+
+## Card 24 — The test pyramid
+
+**Q: What's the "test pyramid," in one sentence?**
+
+<details>
+<summary>Reveal answer</summary>
+
+A shape: **lots** of fast, cheap unit tests at the bottom, **fewer** integration tests in the middle, **very few** slow end-to-end tests at the top — because unit tests are cheap and e2e tests are expensive and slow.
+
+**Use case (yours):** your backend is mostly thin logic wrapping DB calls, so there's not much pure logic to unit-test in isolation — you lean more on integration tests than the classic pyramid shape, which is a defensible choice, not a mistake.
+
+</details>
+
+---
+
+## Card 25 — Where AI tools go wrong
+
+**Q: What's one concrete thing AI tools are bad at, that you had to catch yourself?**
+
+<details>
+<summary>Reveal answer</summary>
+
+They **hallucinate** — confidently make things up — and make **unwarranted assumptions**. They can also write more code than is actually needed (over-engineering). You have to check for consistency and catch these yourself, not trust the output blindly.
+
+</details>

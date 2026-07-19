@@ -153,8 +153,8 @@ The whole triangle, live: customer books on mobile → provider accepts/starts/c
 - **Unit / integration tests** — the backend Jest + supertest suite that gates Chunks 1.1–1.7 *is* the test deliverable; ensure it's runnable via `npm test` and covers the §11 acceptance criteria. Frontend gets targeted unit tests where there's real logic (the notification diff, transition-button gating).
 - **Chunk 4.4 — Deployment instructions** — a `DEPLOYMENT.md` (and README section) documenting how to deploy each piece: backend (Node host + managed MySQL, env vars, `prisma migrate deploy`, build/start), admin panel (Vercel/Node, `NEXT_PUBLIC_API_URL`), mobile (Expo EAS build / `expo publish`). Instructions-only (no live target required) — matches the assignment's "deployment instructions or live demo" bonus. Test (gate): a reviewer could follow it start-to-finish; env vars and commands match the actual code.
 
-### Phase 5 — Customer website (PDF plus-point, deferred stretch)
-Only after Phases 0–4 are all green. A Next.js customer-facing site mirroring the mobile customer flows (browse → pick provider → book → history/cancel → profile) over the same backend, reusing the admin panel's Next.js + React Query + API-client patterns. Same acceptance criteria as the mobile customer chunks (US-1..US-5), verified in the browser.
+### Phase 5 — Customer website (PDF plus-point) — BUILT (`website/`)
+A Next.js customer-facing site mirroring the mobile customer flows (browse → pick provider → book → history/cancel → profile) over the same backend, reusing the admin panel's Next.js + React Query + API-client patterns. Customer-only (providers use the mobile app; admins use the admin panel). Same acceptance criteria as the mobile customer chunks (US-1..US-5); build passes.
 
 **Optional stretch beyond that:** mocked payment step on the booking flow; a live demo deployment.
 
@@ -181,9 +181,10 @@ Only after Phases 0–4 are all green. A Next.js customer-facing site mirroring 
 | US-15 Cancel | 1.5b, 3.4 |
 | US-16 Start/Complete | 1.5b, 3.5 |
 
-## Progress tracker
-- [ ] 0.1 scaffold · [ ] 0.2 schema · [ ] 0.3 seed
-- [ ] 1.1 kernel · [ ] 1.2 auth · [ ] 1.3 categories · [ ] 1.4 services · [ ] 1.5a bookings r/w · [ ] 1.5b status · [ ] 1.6 availability · [ ] 1.7 admin · [ ] **Checkpoint A**
-- [ ] 2.1 scaffold · [ ] 2.2 dashboard · [ ] 2.3 users · [ ] 2.4 categories · [ ] 2.5 services · [ ] 2.6 bookings · [ ] **Checkpoint B**
-- [ ] 3.1 scaffold · [ ] 3.2 browse · [ ] 3.3 book · [ ] 3.4 bookings/cancel · [ ] 3.5 jobs · [ ] 3.6 availability · [ ] 3.7 profile · [ ] 3.8 notification · [ ] **Checkpoint C**
-- [ ] 4.1 README · [ ] 4.2 schema/API docs · [ ] 4.3 git + final pass · [ ] 4.4 DEPLOYMENT.md · [ ] test suite runnable (`npm test`)
+## Progress tracker (all complete)
+- [x] 0.1 scaffold · [x] 0.2 schema · [x] 0.3 seed
+- [x] 1.1 kernel · [x] 1.2 auth · [x] 1.3 categories · [x] 1.4 services · [x] 1.5a bookings r/w · [x] 1.5b status · [x] 1.6 availability · [x] 1.7 admin · [x] **Checkpoint A** (38 tests)
+- [x] 2.1 scaffold · [x] 2.2 dashboard · [x] 2.3 users · [x] 2.4 categories · [x] 2.5 services · [x] 2.6 bookings · [x] **Checkpoint B**
+- [x] 3.1 scaffold · [x] 3.2 browse · [x] 3.3 book · [x] 3.4 bookings/cancel · [x] 3.5 jobs · [x] 3.6 availability · [x] 3.7 profile · [x] 3.8 notification · [x] **Checkpoint C**
+- [x] 4.1 README · [x] 4.2 schema/API docs · [x] 4.3 git + final pass · [x] 4.4 DEPLOYMENT.md · [x] test suite runnable (`npm test`)
+- [x] **Phase 5 customer website** (`website/`) — built, not deferred

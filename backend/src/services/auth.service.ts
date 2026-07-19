@@ -10,8 +10,8 @@ interface AuthResult {
   token: string;
 }
 
-// Public self-registration always creates a CUSTOMER (providers/admins are
-// created via the seed or admin POST /users — see REQUIREMENTS §15).
+// Public self-registration may create a CUSTOMER or PROVIDER (chosen at signup);
+// ADMIN can only be created via the seed or admin POST /users (see REQUIREMENTS §15).
 export async function register(input: RegisterInput): Promise<AuthResult> {
   const existing = await prisma.user.findUnique({ where: { email: input.email } });
   if (existing) throw new ConflictError('Email already registered');
@@ -22,7 +22,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       email: input.email,
       phone: input.phone,
       passwordHash: await hashPassword(input.password),
-      role: 'CUSTOMER',
+      role: input.role ?? 'CUSTOMER',
     },
   });
   return { user: toPublicUser(user), token: signToken(user) };
