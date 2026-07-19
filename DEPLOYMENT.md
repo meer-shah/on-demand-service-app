@@ -26,8 +26,9 @@ Host: any Node host (Railway, Render, Fly.io, a VPS, etc.).
 **Build & run:**
 ```bash
 npm ci
+npx prisma generate            # generate the typed Prisma client (needed before tsc)
 npx prisma migrate deploy      # apply migrations to the production DB (non-interactive)
-npm run build                  # tsc → dist/
+npm run build                  # tsc -p tsconfig.build.json → dist/server.js
 npm start                      # node dist/server.js
 # optional: npm run db:seed    # only for a demo environment, never real data
 ```
@@ -50,7 +51,23 @@ npm start          # or let Vercel build/serve automatically
 
 Make sure the backend's `CORS_ORIGINS` includes this panel's origin.
 
-## 4. Mobile app (Expo)
+## 4. Customer website (Next.js)
+
+Host: **Vercel** or any Node host (same shape as the admin panel).
+
+**Environment variable:**
+- `NEXT_PUBLIC_API_URL` — the deployed backend URL, e.g. `https://api.example.com/api`
+
+**Build & run:**
+```bash
+npm ci
+npm run build
+npm start          # serves on :3400, or let Vercel build/serve automatically
+```
+
+Make sure the backend's `CORS_ORIGINS` includes this site's origin too.
+
+## 5. Mobile app (Expo)
 
 Host: distribute via **Expo Application Services (EAS)** or Expo Go for testing.
 
@@ -73,7 +90,8 @@ For quick testing without a store build, run `npm start` and open in Expo Go ove
 - [ ] MySQL provisioned; `DATABASE_URL` set on the backend host
 - [ ] `JWT_SECRET` set to a strong random value (not the dev default)
 - [ ] `prisma migrate deploy` run against the production DB
-- [ ] Backend `CORS_ORIGINS` includes the admin panel origin
+- [ ] Backend `CORS_ORIGINS` includes the admin panel **and** website origins
 - [ ] Admin `NEXT_PUBLIC_API_URL` points at the deployed backend
+- [ ] Website `NEXT_PUBLIC_API_URL` points at the deployed backend
 - [ ] Mobile `EXPO_PUBLIC_API_URL` points at the deployed backend (publicly reachable)
 - [ ] HTTPS terminated in front of the backend (reverse proxy / host default)
