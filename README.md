@@ -61,6 +61,8 @@ cd mobile
 cp .env.example .env          # EXPO_PUBLIC_API_URL — see note below
 npm install
 npm start                     # then press 'w' for web, or scan the QR with Expo Go
+# or run directly in a browser:
+npm run web                   # → http://localhost:8081  (the app also builds & runs on web)
 ```
 
 > **Physical device note:** `localhost` points at the phone, not your computer. On a real device set `EXPO_PUBLIC_API_URL` to your machine's LAN IP, e.g. `http://192.168.1.20:4300/api`. Emulator/web can use `localhost`.
