@@ -4,9 +4,10 @@ import { buildMeta } from '../lib/pagination';
 import type { PageParams } from '../types';
 import type { CreateCategoryInput, UpdateCategoryInput } from '../validators/category.schema';
 
-// Only active categories are visible (REQUIREMENTS §11).
-export async function listCategories(page: PageParams) {
-  const where = { isActive: true };
+// Customers see only active categories; admin (includeInactive) sees all so it
+// can reactivate soft-deleted ones.
+export async function listCategories(page: PageParams, includeInactive = false) {
+  const where = includeInactive ? {} : { isActive: true };
   const [items, total] = await Promise.all([
     prisma.serviceCategory.findMany({ where, skip: page.skip, take: page.take, orderBy: { name: 'asc' } }),
     prisma.serviceCategory.count({ where }),

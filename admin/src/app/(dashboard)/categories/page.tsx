@@ -6,6 +6,7 @@ import { DataTable, type Column } from '@/components/shared/DataTable';
 import { PageHeader } from '@/components/shared/widgets';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Field } from '@/components/ui/Input';
 import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
@@ -49,12 +50,17 @@ export default function CategoriesPage() {
   const columns: Column<Category>[] = [
     { header: 'Name', render: (c) => c.name },
     { header: 'Description', render: (c) => c.description ?? '—' },
+    { header: 'Status', render: (c) => <Badge color={c.isActive ? 'green' : 'gray'}>{c.isActive ? 'Active' : 'Inactive'}</Badge> },
     {
       header: '',
       render: (c) => (
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={() => openEdit(c)}>Edit</Button>
-          <Button variant="danger" onClick={() => setToDelete(c)}>Delete</Button>
+          {c.isActive ? (
+            <Button variant="danger" onClick={() => setToDelete(c)}>Delete</Button>
+          ) : (
+            <Button variant="secondary" onClick={() => update.mutate({ id: c.id, isActive: true })}>Reactivate</Button>
+          )}
         </div>
       ),
     },

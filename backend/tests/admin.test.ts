@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/lib/prisma';
+import * as userService from '../src/services/user.service';
 import { resetDb, makeUser, authHeader } from './testUtils';
 
 const app = createApp();
@@ -59,6 +60,20 @@ describe('Admin users + dashboard (US-10, US-13)', () => {
     const admin = await makeUser('ADMIN');
     const res = await request(app).patch(`/api/users/${admin.user.id}`).set(authHeader(admin.token)).send({ isActive: false });
     expect(res.status).toBe(400);
+  });
+
+  test('cannot deactivate the last active admin', async () => {
+    const admin = await makeUser('ADMIN', 'solo-admin@t.dev');
+    await expect(userService.setUserActive(admin.user.id, false)).rejects.toThrow(/last active admin/);
+  });
+
+  test('admin sees inactive categories/services with ?includeInactive=1 (for reactivation)', async () => {
+    const admin = await makeUser('ADMIN');
+    const cat = await prisma.serviceCategory.create({ data: { name: 'Gone', isActive: false } });
+    const active = await request(app).get('/api/categories').set(authHeader(admin.token));
+    expect(active.body.items.find((c: { id: number }) => c.id === cat.id)).toBeUndefined();
+    const all = await request(app).get('/api/categories?includeInactive=1').set(authHeader(admin.token));
+    expect(all.body.items.find((c: { id: number }) => c.id === cat.id)).toBeDefined();
   });
 
   test('dashboard returns live counts and bookings-by-status', async () => {

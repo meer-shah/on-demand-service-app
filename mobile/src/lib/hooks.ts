@@ -15,7 +15,13 @@ export function useServiceProviders(serviceId: number) {
 }
 
 export function useBookings() {
-  return useQuery({ queryKey: ['bookings'], queryFn: () => api<ListResult<Booking>>('/bookings?limit=100') });
+  // Poll so a status change made on another device surfaces here (and drives the
+  // mocked local notification) without needing a manual pull-to-refresh.
+  return useQuery({
+    queryKey: ['bookings'],
+    queryFn: () => api<ListResult<Booking>>('/bookings?limit=100'),
+    refetchInterval: 15000,
+  });
 }
 
 export function useCreateBooking() {

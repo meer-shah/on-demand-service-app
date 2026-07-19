@@ -11,9 +11,12 @@ interface ProviderSummary {
   phone: string;
 }
 
-// Active services only (REQUIREMENTS §11), optionally filtered by category.
-export async function listServices(page: PageParams, categoryId?: number) {
-  const where = { isActive: true, ...(categoryId ? { categoryId } : {}) };
+// Customer-facing: only active services whose category is also active.
+// Admin (includeInactive) sees everything so it can reactivate soft-deleted rows.
+export async function listServices(page: PageParams, categoryId?: number, includeInactive = false) {
+  const where = includeInactive
+    ? { ...(categoryId ? { categoryId } : {}) }
+    : { isActive: true, category: { isActive: true }, ...(categoryId ? { categoryId } : {}) };
   const [items, total] = await Promise.all([
     prisma.service.findMany({
       where,

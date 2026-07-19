@@ -284,7 +284,7 @@ Navigation: bottom tab bar, tabs differ by role.
 | Booking Detail | Full booking info + status; Cancel button when cancellable | — |
 | Profile | Name, phone (editable), email (read-only), logout button | Save-success confirmation |
 | My Jobs (provider) | Tabs/segments: Pending / Accepted / In-Progress / Past; per-status action on the card — Accept/Reject (Pending), Start (Accepted), Mark complete (In-Progress) | Empty state per tab, optimistic update or spinner on each action; only the currently-valid action shows |
-| Availability (provider) | Weekly grid, toggle + start/end time per day, save button | Unsaved-changes indication, save confirmation |
+| Availability (provider) | Weekly grid, toggle + one start/end time per day, save button (the schema/API support multiple slots per day; the editor exposes one per day as a simplification), inline HH:MM/start<end validation | Save confirmation |
 
 General mobile requirements: every list screen must have a loading, empty, and error state (not just the happy path); forms validate inline before hitting the API; role determines which tab set renders after login — no manual "switch mode" toggle needed; on first relevant use, the app requests notification permission with a plain-language rationale, and degrades silently (no nagging re-prompts) if denied.
 

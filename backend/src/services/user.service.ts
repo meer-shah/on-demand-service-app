@@ -2,7 +2,7 @@ import type { Role } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { hashPassword } from '../lib/hash';
 import { buildMeta } from '../lib/pagination';
-import { ConflictError } from '../errors';
+import { BadRequestError, ConflictError, NotFoundError } from '../errors';
 import { toPublicUser, type PublicUser } from '../domain/user';
 import type { PageParams } from '../types';
 import type { UpdateMeInput, CreateUserInput } from '../validators/user.schema';
@@ -41,6 +41,15 @@ export async function createUser(input: CreateUserInput): Promise<PublicUser> {
 }
 
 export async function setUserActive(id: number, isActive: boolean): Promise<PublicUser> {
+  if (!isActive) {
+    const target = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+    if (!target) throw new NotFoundError('User not found');
+    // Never leave the platform with zero active admins.
+    if (target.role === 'ADMIN') {
+      const activeAdmins = await prisma.user.count({ where: { role: 'ADMIN', isActive: true } });
+      if (activeAdmins <= 1) throw new BadRequestError('Cannot deactivate the last active admin');
+    }
+  }
   const user = await prisma.user.update({ where: { id }, data: { isActive } });
   return toPublicUser(user);
 }

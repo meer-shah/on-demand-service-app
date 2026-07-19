@@ -5,7 +5,8 @@ import { parseId } from '../lib/parseId';
 import * as categoryService from '../services/category.service';
 
 export const list = asyncHandler(async (req: Request, res: Response) => {
-  const result = await categoryService.listCategories(parsePagination(req.query));
+  const includeInactive = req.user?.role === 'ADMIN' && req.query.includeInactive === '1';
+  const result = await categoryService.listCategories(parsePagination(req.query), includeInactive);
   res.json(result);
 });
 

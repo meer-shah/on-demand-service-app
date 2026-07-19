@@ -32,8 +32,9 @@ export function useSetUserActive() {
 }
 
 // Categories -----------------------------------------------------------------
+// Admin sees inactive rows too (so they can be reactivated).
 export function useCategories() {
-  return useQuery({ queryKey: ['categories'], queryFn: () => api<ListResult<Category>>('/categories?limit=100') });
+  return useQuery({ queryKey: ['categories'], queryFn: () => api<ListResult<Category>>('/categories?limit=100&includeInactive=1') });
 }
 
 export function useCategoryMutations() {
@@ -47,8 +48,9 @@ export function useCategoryMutations() {
 }
 
 // Services -------------------------------------------------------------------
+// Admin sees inactive rows too (so they can be reactivated).
 export function useServices() {
-  return useQuery({ queryKey: ['services'], queryFn: () => api<ListResult<Service>>('/services?limit=100') });
+  return useQuery({ queryKey: ['services'], queryFn: () => api<ListResult<Service>>('/services?limit=100&includeInactive=1') });
 }
 
 export function useServiceMutations() {

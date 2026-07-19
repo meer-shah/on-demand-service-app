@@ -6,6 +6,7 @@ import { DataTable, type Column } from '@/components/shared/DataTable';
 import { PageHeader } from '@/components/shared/widgets';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Field, Select } from '@/components/ui/Input';
 import { LoadingState, ErrorState, EmptyState } from '@/components/ui/states';
@@ -60,18 +61,25 @@ export default function ServicesPage() {
     { header: 'Category', render: (s) => s.category?.name ?? '—' },
     { header: 'Price', render: (s) => `$${s.price}` },
     { header: 'Duration', render: (s) => `${s.durationMinutes} min` },
+    { header: 'Status', render: (s) => <Badge color={s.isActive ? 'green' : 'gray'}>{s.isActive ? 'Active' : 'Inactive'}</Badge> },
     {
       header: '',
       render: (s) => (
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={() => openEdit(s)}>Edit</Button>
-          <Button variant="danger" onClick={() => setToDelete(s)}>Delete</Button>
+          {s.isActive ? (
+            <Button variant="danger" onClick={() => setToDelete(s)}>Delete</Button>
+          ) : (
+            <Button variant="secondary" onClick={() => update.mutate({ id: s.id, isActive: true })}>Reactivate</Button>
+          )}
         </div>
       ),
     },
   ];
 
-  const noCategories = !categories || categories.items.length === 0;
+  // Only active categories can be assigned to a service.
+  const activeCategories = categories?.items.filter((c) => c.isActive) ?? [];
+  const noCategories = activeCategories.length === 0;
 
   return (
     <div>
@@ -92,7 +100,7 @@ export default function ServicesPage() {
           <Field label="Category">
             <Select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} required>
               <option value="">Select…</option>
-              {categories?.items.map((c) => (
+              {activeCategories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </Select>

@@ -6,7 +6,8 @@ import * as serviceService from '../services/service.service';
 
 export const list = asyncHandler(async (req: Request, res: Response) => {
   const categoryId = req.query.categoryId ? Number(req.query.categoryId) : undefined;
-  const result = await serviceService.listServices(parsePagination(req.query), categoryId);
+  const includeInactive = req.user?.role === 'ADMIN' && req.query.includeInactive === '1';
+  const result = await serviceService.listServices(parsePagination(req.query), categoryId, includeInactive);
   res.json(result);
 });
 

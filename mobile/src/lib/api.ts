@@ -27,8 +27,10 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    // 401 = token expired / account deactivated → force a logout.
-    if (res.status === 401) fireUnauthorized();
+    // 401 on a *session* request = token expired / account deactivated → log out.
+    // A 401 from a login/register attempt is just wrong credentials — don't wipe state.
+    const isAuthAttempt = path === '/auth/login' || path === '/auth/register';
+    if (res.status === 401 && !isAuthAttempt) fireUnauthorized();
     throw new ApiError(res.status, (data as { error?: string })?.error ?? 'Request failed', data);
   }
   return data as T;
