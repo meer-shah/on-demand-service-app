@@ -25,3 +25,7 @@ _agent-research/
 
 # Local tooling config
 .claude/
+
+# Personal interview prep — not part of the submission
+INTERVIEW_PREP.md
+FLASHCARDS.md
